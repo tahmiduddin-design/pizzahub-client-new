@@ -1,7 +1,11 @@
 import { authClient } from "./auth-client";
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "https://pizzahub-server-new-git-main-hello-game.vercel.app/";
+const rawBaseUrl =
+  process.env.NEXT_PUBLIC_API_URL ||
+  process.env.NEXT_PUBLIC_SERVER_URL ||
+  "https://pizzahub-server-new-git-main-hello-game.vercel.app";
+
+export const API_BASE_URL = rawBaseUrl.replace(/\/+$/, "");
 
 async function parseError(res) {
   const body = await res.json().catch(() => ({}));
@@ -10,7 +14,8 @@ async function parseError(res) {
 
 // Public Express API call (no auth token).
 export async function publicFetch(path, options = {}) {
-  const res = await fetch(`${API_BASE_URL}${path}`, options);
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  const res = await fetch(`${API_BASE_URL}${cleanPath}`, options);
   if (!res.ok) throw await parseError(res);
   return res.json();
 }
@@ -24,7 +29,8 @@ export async function authFetch(path, options = {}) {
   if (error || !data?.token) {
     throw new Error("Your session has expired. Please sign in again.");
   }
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  const res = await fetch(`${API_BASE_URL}${cleanPath}`, {
     ...options,
     headers: {
       ...(options.body instanceof FormData
