@@ -1,7 +1,7 @@
 import { authClient } from "./auth-client";
 
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+  process.env.NEXT_PUBLIC_API_URL || "https://pizzahub-server-new-git-main-hello-game.vercel.app/";
 
 async function parseError(res) {
   const body = await res.json().catch(() => ({}));
